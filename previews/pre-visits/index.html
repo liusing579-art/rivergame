@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#101d18">
+<link rel="icon" href="data:,">
+<title>芒种之前 · 第一幕 · 秋水之争</title>
+<link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+<main id="stage">
+  <img id="plate" alt="" draggable="false">
+  <canvas id="world"></canvas>
+  <svg id="bounds" preserveAspectRatio="none" hidden><polygon/><circle r="6"/></svg>
+  <h1><span>第一幕</span><i>·</i>秋水之争</h1>
+  <div id="stick" aria-label="移动摇杆"><div></div></div>
+  <aside hidden>
+    <header>场景调试 <small>F2</small></header>
+    <output></output>
+    <section></section>
+    <footer><button id="save">保存参数</button><button id="reset">恢复默认</button><button id="home">回起点</button></footer>
+  </aside>
+  <div id="loading" role="status"><b>芒种之前</b><progress value="0" max="100"></progress><span>载入场景</span></div>
+</main>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

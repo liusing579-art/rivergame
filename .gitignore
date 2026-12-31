@@ -1,0 +1,24 @@
+# 历史打包 zip（铭牌历史包、demo、源码包等）
+*.zip
+
+# 依赖
+node_modules/
+.pnpm-store/
+
+# 构建产物（可用 build.mjs 重新生成）
+mangzhong/dist/
+mangzhong/dist-visits/
+mangzhong/node_modules/.vite/
+mangzhong/node_modules/.vite-temp/
+
+# 测试截图与录像（留在本地）
+mangzhong/screenshots/
+mangzhong/tests/*.png
+
+# 高清原图（压缩 webp 版已在 mangzhong/assets/Autumn/）
+AutumnWater-PNG/
+
+# 系统/编辑器垃圾
+.DS_Store
+Thumbs.db
+desktop.ini

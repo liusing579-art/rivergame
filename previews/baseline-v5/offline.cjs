@@ -1,0 +1,28 @@
+const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright')
+const {pathToFileURL}=require('node:url')
+const assert=require('node:assert/strict')
+;(async()=>{
+  const b=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  const errors=[]
+  try{
+    const p=await b.newPage({viewport:{width:1440,height:810},offline:true})
+    p.on('pageerror',e=>errors.push(e.message))
+    p.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
+    p.on('request',r=>{if(/^http/.test(r.url()))errors.push(r.url())})
+    await p.goto(pathToFileURL('芒种之前-离线版.html').href)
+    await p.waitForSelector('#loading',{state:'hidden',timeout:16000})
+    await p.screenshot({path:'tests/offline.png',clip:{x:390,y:210,width:430,height:600}})
+    await p.keyboard.press('F2')
+    await p.waitForTimeout(150)
+    const feet=()=>p.locator('output').textContent()
+    const first=await feet()
+    await p.keyboard.down('ArrowUp')
+    await p.waitForTimeout(850)
+    await p.keyboard.up('ArrowUp')
+    const second=await feet()
+    console.log(first,second)
+    assert(first.includes('823.0')&&!second.includes('823.0'))
+    assert.deepEqual(errors,[])
+    console.log('Offline OK')
+  }finally{console.log(errors);await b.close()}
+})()

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#101d18">
+<link rel="icon" href="data:,">
+<title>芒种之前 · 第一幕 · 秋水之争</title>
+<link rel="stylesheet" href="./src/style.css">
+<link rel="stylesheet" href="./src/visits.css">
+<link rel="stylesheet" href="./src/allocation.css">
+</head>
+<body>
+<main id="stage">
+  <img id="plate" alt="" draggable="false">
+  <canvas id="world"></canvas>
+  <svg id="bounds" preserveAspectRatio="none" hidden><polygon/><circle r="6"/></svg>
+  <h1>秋水之争<i>◆</i><span id="location">平原灌区</span></h1>
+  <nav id="tools">
+    <button id="openSettings" class="round" aria-label="设置" title="设置"><svg viewBox="0 0 24 24"><path d="M4 7h5m4 0h7M4 17h10m4 0h2"/><circle cx="11" cy="7" r="2"/><circle cx="16" cy="17" r="2"/></svg></button>
+    <button class="ink" id="leave"><svg viewBox="0 0 24 24"><path d="M10 5 3 11l7 6M4 11h10q7 0 7 9"/></svg>返回灌区</button>
+  </nav>
+  <div id="villager">
+    <button id="npcHit" aria-label="与农户交谈"></button>
+    <div id="tagBox"><water-plate id="npcTag" label="平原农户">
+    <svg viewBox="0 0 24 24"><path d="M5 4h14q2 0 2 2v9q0 2-2 2h-7l-6 4v-4H5q-2 0-2-2V6q0-2 2-2ZM8 9h8m-8 4h5"/></svg></water-plate></div>
+  </div>
+  <div id="stick" aria-label="移动摇杆"><div></div></div>
+  <aside hidden>
+    <header>场景调试 <small>F2</small></header>
+    <output></output>
+    <section></section>
+    <footer><button id="save">保存参数</button><button id="reset">恢复默认</button><button id="home">回起点</button></footer>
+  </aside>
+  <div id="dialogue" hidden role="dialog" aria-label="农户对话">
+    <img id="portrait" alt="" draggable="false">
+    <button id="closeTalk" class="round" aria-label="关闭对话"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></svg></button>
+    <div id="script"><water-plate id="speaker"></water-plate><p id="line" aria-live="polite"></p>
+      <div id="needs" hidden><strong></strong><span></span></div>
+    </div>
+    <button id="next" class="ink"></button>
+  </div>
+  <div id="allocation" hidden>
+    <div id="landscape"><canvas width="1600" height="900"></canvas></div>
+    <div id="objective"><div>秋水之争</div><div id="goal"></div><small>两地各需要至少2滴水</small></div>
+    <div id="autumnTools">
+      <button id="codex"><svg viewBox="0 0 28 26"><path d="M14 6Q9 2 2 4v17q7-2 12 2 5-4 12-2V4q-7-2-12 2v17M5 9q3-1 6 1m-6 3q3-1 6 1m6-4q3-2 6-1m-6 5q3-2 6-1"/></svg>治水法典</button>
+      <button id="autumnMenu" aria-label="分水菜单" title="分水菜单"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    </div>
+    <section id="reservoir" class="district" data-area="reservoir">
+      <button class="face" aria-label="丘陵农户"><img src="./assets/Autumn/Grandma.webp" draggable="false" alt=""></button>
+      <water-plate label="黑龙滩水库"></water-plate>
+      <div class="count"></div><div class="purpose">为明年春灌存水</div>
+      <div class="assigned"></div>
+    </section>
+    <section id="plain" class="district" data-area="plain">
+      <button class="face" aria-label="平原农户"><img src="./assets/Autumn/Grandpa.webp" draggable="false" alt=""></button>
+      <water-plate label="平原农田"></water-plate>
+      <div class="count"></div><div class="purpose">让今年多收些粮食</div>
+      <div class="assigned"></div>
+    </section>
+    <div id="warning" role="status" hidden></div>
+    <div id="demand" hidden></div>
+    <div id="dockWater" data-area="pool">
+      <div id="pool"></div><div id="dragHint">拖动水滴，分配秋水</div>
+    </div>
+    <button id="undoWater"><svg viewBox="0 0 26 26"><path d="M10 4 3 11l7 7M4 11h12a7 7 0 0 1 0 14h-4"/></svg>撤回</button>
+    <button id="confirmWater" class="sealButton" disabled>确认分水</button>
+    <div id="allocationOptions" class="veil" hidden>
+      <button class="ink" id="toPlain">返回平原</button><button class="ink" id="toLake">返回丘陵</button>
+      <button class="ink" id="redo">重新分水</button><button class="ink" id="newGame">重新开始游戏</button>
+      <button class="subtle" id="backBoard">关闭</button>
+    </div>
+    <div id="result" hidden><div class="resultTitle"></div><div class="summary"></div><button class="sealButton" id="readLaw">继续</button></div>
+    <div id="bookView" class="veil" hidden role="dialog" aria-label="治水法典">
+      <div id="binding" role="img" aria-label="治水法典"><div></div></div>
+      <article><div id="bookProgress"></div><div id="lawTitle"></div><div id="knowledge"></div>
+        <div id="lawBasis"></div><button class="sealButton" id="bookNext">继续</button>
+      </article>
+      <button class="closeBook" aria-label="关闭法典">×</button>
+    </div>
+    <div id="settlement" class="veil" hidden>
+      <small>开发预览 · 秋收与冬季场景接口</small>
+      <div class="resultTitle">秋季分水完成</div>
+      <div id="figures"></div>
+      <div><button id="reviewLaw" class="ink">治水法典</button>
+      <button id="again" class="ink">重新测试分水</button></div>
+      <button id="startOver" class="subtle">重新开始游戏</button>
+    </div>
+  </div>
+  <div id="options" hidden role="dialog" aria-label="设置">
+    <div><b>设置</b><label><input type="checkbox" id="reduce">减少动态效果</label>
+    <button class="subtle" id="restart">重新开始</button><button class="ink" id="resume">继续探索</button></div>
+  </div>
+  <div id="curtain" hidden><b></b><span></span><button class="ink" id="retry" hidden>重新加载</button></div>
+  <div id="loading" role="status"><b>芒种之前</b><progress value="0" max="100"></progress><span>载入场景</span><button class="ink" hidden id="reload">重新加载</button></div>
+</main>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,81 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>芒种之前 · 地点铭牌</title>
+<link rel=stylesheet href=fonts.css>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f3e9;color:#173e38;font:15px/1.6 "Microsoft Yahei",sans-serif}
+header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:20px}
+header{background:#103c37;color:#faf5e7;padding:13px 5%}strong{font:34px Ma}header span{margin-left:22px;font:18px Kai;color:#e9d8ae}
+a{color:inherit;text-decoration:none}a:hover{color:#ead196}
+#map{position:relative;background:center 48%/cover url(map.png);height:clamp(310px,39vw,76vh);border-bottom:3px solid #af986a}
+#map water-plate{position:absolute;transform:translate(-50%,-50%)}
+main{width:min(1120px,92%);margin:auto;padding-bottom:54px}
+section{padding:26px 0;border-bottom:1px solid #cfc7af}
+h2{margin:0 0 14px;font:26px Ma}small,output{font:14px Kai;color:#686552}output{float:right;margin-top:6px}
+.pair{display:flex;align-items:center;gap:20px}.pair b{font:18px Kai}
+#copy{background:49% 93% / 1774px url(map.png);display:grid;place-items:center;min-width:202px;height:74px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;text-align:center}
+.grid>div+div{border-left:1px solid #dcd4c0}
+#states{grid-template-columns:repeat(6,1fr);gap:4px}
+input,button,select,.file{accent-color:#24594e;font:inherit;color:inherit;max-width:100%}
+button,select,.file,input[type=text]{background:transparent;border:1px solid #ac9f80;padding:8px 14px;cursor:pointer}
+button:last-child{background:#174c42;color:white}label{text-align:left}
+label input{display:block;width:100%;height:32px}label small{float:right}
+#controls{margin:24px 0}#dock{position:sticky;top:0;background:#f6f3e9;z-index:4;padding:10px 0;flex-wrap:wrap}
+@media(max-width:990px){.row{flex-wrap:wrap;gap:10px}.pair{gap:8px}#states{grid-template-columns:repeat(3,1fr)}header{padding:8px 3%}nav{gap:12px;font-size:13px}#map{height:max(305px,calc(100svh - 56px))}strong{font-size:26px}header span{font-size:15px;margin-left:8px}}
+@media(max-width:650px){nav{display:none}.grid,#states{grid-template-columns:1fr 1fr}.pair{flex-direction:column}#map{min-width:570px}.scroll{overflow:auto}}
+</style>
+<header><div><strong>芒种之前</strong><span>地点铭牌</span></div><nav><a href="#map">地图预览</a><a href="#compare">原图对照</a><a href="#fonts">字体</a><a href="#statesArea">交互状态</a><a href="#settings">参数调节</a></nav></header>
+<div class=scroll><div id=map></div></div>
+<main>
+<section id=compare><output id=status aria-live=polite>点击地图铭牌查看反馈</output><h2>原图对照</h2>
+<div class=row><div class=pair><b>原图截取</b><img src=sample.png width=202 height=74 alt="黑龙滩水库原图"></div><div class=pair><b>宣纸青铜</b><div id=copy><water-plate label="黑龙滩水库"></water-plate></div></div><small id=measure></small></div></section>
+<section id=fonts><h2>字体对比</h2><div class=grid id=faces></div></section>
+<section id=statesArea><h2>交互状态</h2><div class=grid id=states></div></section>
+<section id=settings><h2>参数调节</h2>
+<div class=row id=dock><water-plate id=live label="黑龙滩水库"></water-plate><input type=text id=edit aria-label="试写地点" value="黑龙滩水库" maxlength=12><select id=font aria-label="字体"></select><button id=reset>恢复默认</button><button id=save>导出 JSON</button></div>
+<div class=grid id=controls></div><div class=row><small>宽度为最小值，设为 0 时随文字伸展。地图点位仅作排版示意。</small><label class=file>替换地图<input id=file type=file accept="image/*" hidden></label></div></section>
+</main>
+<script src=plate.js></script><script>
+const $=id=>document.getElementById(id)
+function plate(parent,label,state='default'){
+ const p=document.createElement('water-plate')
+ p.setAttribute('label',label);p.setAttribute('state',state);parent.append(p);return p
+}
+for(let [name,x,y] of [['黑龙滩水库',16,27],['鱼嘴',45,44],['飞沙堰',33,65],['宝瓶口',54,80],['平原灌区',82,29],['丘陵灌区',16,83],['调度中心',84,70]]){
+ const p=plate($('map'),name);p.style.left=x+'%';p.style.top=y+'%'
+}
+const fonts={Ma:'马善政',Kai:'霞鹜文楷 TC',Song:'Noto Serif SC'}
+for(const [key,name] of Object.entries(fonts)){
+ $('font').add(new Option(name,key))
+ let d=document.createElement('div');$('faces').append(d)
+ let p=plate(d,'黑龙滩水库');p.style.cssText='--face:'+key+';--weight:'+(key==='Song'?900:400)+';--bold:0px'
+ d.insertAdjacentHTML('beforeend','<br>'+name+'　<small></small>')
+}
+Object.entries({default:'默认',hover:'悬停',pressed:'按下',quest:'主线任务',done:'已探索',locked:'暂未开放'}).forEach(([k,v])=>{
+ let d=document.createElement('div');$('states').append(d);plate(d,'宝瓶口',k);d.insertAdjacentHTML('beforeend','<br><small>'+v+'</small>')
+})
+document.addEventListener('click',e=>{
+ const p=e.target.closest('water-plate');if(!p||p.getAttribute('state')==='locked')return
+ $('status').textContent='已点击 · '+p.getAttribute('label')
+ if(!matchMedia('(prefers-reduced-motion:reduce)').matches)p.animate([{opacity:.68},{opacity:1}],260)
+})
+const defs={size:['字号',16,32,18,.5],bold:['笔画加粗',0,1.5,.65,.01],weight:['字重（宋体可变）',200,900,400,100,''],space:['字间距',-3,5,.6,.1],width:['最小宽度',0,240,0,1],height:['高度',30,65,35,1],pad:['左右内边距',10,36,22,1],line:['外框粗细',.5,3,1,.05],paper:['底板颜色',0,0,'#f0e8d4'],alpha:['底板透明度（1 为不透明）',0,1,1,.01,''],shade:['投影强度',0,1,.38,.01,''],shine:['高光强度',0,1,.43,.01,''],hit:['最小触摸尺寸',44,80,52,1]}
+for(let [k,[name,min,max,v,step]] of Object.entries(defs))$('controls').insertAdjacentHTML('beforeend',`<label><small id="v${k}"></small>${name}<input type="${step?'range':'color'}" id="${k}" min="${min}" max="${max}" step="${step||1}" value="${v}"></label>`)
+let config={}
+function update(){
+ config['--face']=$('font').value
+ for(let [k,[,,,,,unit='px']] of Object.entries(defs))config['--'+k]=$('v'+k).textContent=$(k).value+(k==='paper'?'':unit)
+ for(let k in config)document.body.style.setProperty(k,config[k])
+ $('live').setAttribute('label',$('edit').value||'鱼嘴')
+ document.querySelectorAll('#faces small').forEach((s,i)=>s.textContent=$('size').value+' px · '+(i===2?900:400))
+ let b=$('copy').firstChild.shadowRoot.querySelector('div')
+ $('measure').innerText='原图约 142 × 35 px\n新版 '+b.offsetWidth+' × '+b.offsetHeight+' px'
+}
+$('settings').oninput=update
+$('reset').onclick=()=>{for(let k in defs)$(k).value=defs[k][3];$('font').value='Kai';$('edit').value='黑龙滩水库';update()}
+$('save').onclick=()=>{let a=document.createElement('a');a.href='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(config,null,2));a.download='铭牌.json';a.click()}
+$('file').onchange=()=>{if($('file').files.length)$('map').style.backgroundImage='url('+URL.createObjectURL($('file').files[0])+')'}
+$('font').value='Kai';update();document.fonts.ready.then(update)
+</script></html>
+
+
+

@@ -1,0 +1,11 @@
+const {chromium}=require(process.env.USERPROFILE+'/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright')
+;(async()=>{
+const b=await chromium.launch({channel:'chrome'})
+const p=await b.newPage({viewport:{width:370,height:158},deviceScaleFactor:3})
+await p.goto(require('url').pathToFileURL(process.cwd()+'/index.html').href)
+await p.evaluate(()=>{const nodes=[...document.querySelectorAll('#map water-plate')].slice(0,4);document.body.replaceChildren(...nodes);document.body.style.cssText='background:linear-gradient(#10272155,#10272155),url(map.png) center/cover;display:grid;grid-template-columns:1fr 1fr;place-items:center;height:100vh'})
+await p.evaluate(()=>document.fonts.ready)
+await p.waitForTimeout(400)
+await p.screenshot({path:'detail.png'})
+await b.close()
+})()
